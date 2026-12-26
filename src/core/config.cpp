@@ -25,6 +25,18 @@ void setSettingsFile(std::string path)
     overridden() = std::move(path);
 }
 
+// The os-release ids that mean this desktop's own system. Mori OS reports
+// ID=mori and is built on Cutefish, which reports ID=cutefish; both are
+// this desktop, so both keep the bundle and /Applications behaviour.
+static bool isDesktopIdLine(const std::string& line)
+{
+    for (const std::string id : { "cutefish", "mori" }) {
+        if (line == "ID=" + id || line == "ID=\"" + id + "\"" || line == "ID='" + id + "'")
+            return true;
+    }
+    return false;
+}
+
 static bool readIsCutefishSystem()
 {
     for (const char* path : {"/etc/os-release", "/usr/lib/os-release"}) {
@@ -33,7 +45,7 @@ static bool readIsCutefishSystem()
             continue;
         std::string line;
         while (std::getline(file, line)) {
-            if (line == "ID=cutefish" || line == "ID=\"cutefish\"" || line == "ID='cutefish'")
+            if (isDesktopIdLine(line))
                 return true;
         }
         return false;
